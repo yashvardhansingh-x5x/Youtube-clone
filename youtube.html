@@ -1,265 +1,1054 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>YouTube Clone</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamHub — Elite</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --bg2: #111115;
+    --bg3: #18181e;
+    --bg4: #202028;
+    --accent: #ff2d55;
+    --accent2: #ff6b35;
+    --accent-glow: rgba(255, 45, 85, 0.2);
+    --text: #f0f0f5;
+    --text2: #9090a0;
+    --text3: #50505f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --sidebar-w: 240px;
+    --nav-h: 64px;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+  }
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    <style>
-        body{
-            background-color: black;
-            padding: 20px;
-            font-family: Arial, sans-serif;
+  html { scroll-behavior: smooth; }
 
-            /* Responsive Grid */
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 20px;
-        }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
 
-        /* SEARCH BAR */
-        .search-container{
-            grid-column: 1 / -1;
-            position: relative;
-            max-width: 700px;
-        }
+  /* ───── SCROLLBAR ───── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
 
-        .search-bar{
-            width: 100%;
-            height: 45px;
-            border: none;
-            border-radius: 25px;
-            padding-left: 45px;
-            background: #111;
-            color: white;
-            font-size: 15px;
-        }
+  /* ───── NAV ───── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--nav-h);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px 0 16px;
+    background: rgba(10,10,12,0.88);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+  }
 
-        .search-bar:focus{
-            outline: none;
-            box-shadow: 0 0 6px rgba(255,255,255,0.6);
-        }
+  .nav-left { display: flex; align-items: center; gap: 14px; width: var(--sidebar-w); flex-shrink: 0; }
 
-        .fa-search{
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: gray;
-        }
+  .hamburger {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: none; border: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    transition: background var(--transition);
+  }
+  .hamburger:hover { background: var(--bg4); }
+  .hamburger span {
+    display: block; width: 18px; height: 1.5px;
+    background: var(--text); border-radius: 2px;
+    transition: var(--transition);
+  }
 
-        /* VIDEO CARD */
-        .video-card{
-            background-color: rgba(0, 0, 0, 0.6);
-            border-radius: 10px;
-            padding: 10px;
-            cursor: pointer;
+  .logo {
+    display: flex; align-items: center; gap: 8px;
+    text-decoration: none; cursor: pointer;
+  }
+  .logo-icon {
+    width: 32px; height: 24px; border-radius: 6px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .logo-icon::after {
+    content: '';
+    width: 0; height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 9px solid white;
+    margin-left: 2px;
+  }
+  .logo-text {
+    font-size: 18px; font-weight: 700; letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
 
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
+  .nav-center {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    max-width: 680px; padding: 0 24px;
+  }
 
-        .video-card:hover{
-            transform: scale(1.05);
-            box-shadow: 0 0 10px rgba(255,255,255,0.3);
-        }
+  .search-wrap {
+    width: 100%; display: flex; align-items: center;
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 99px; overflow: hidden;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .search-wrap:focus-within {
+    border-color: rgba(255,45,85,0.5);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .search-input {
+    flex: 1; height: 42px; background: none; border: none; outline: none;
+    color: var(--text); font-family: 'Outfit', sans-serif; font-size: 14px;
+    padding: 0 18px;
+  }
+  .search-input::placeholder { color: var(--text3); }
+  .search-btn {
+    height: 42px; padding: 0 18px; background: var(--bg4); border: none;
+    border-left: 1px solid var(--border); cursor: pointer;
+    color: var(--text2); transition: background var(--transition), color var(--transition);
+    display: flex; align-items: center; gap: 8px; font-size: 13px;
+    font-family: 'Outfit', sans-serif;
+  }
+  .search-btn:hover { background: var(--accent); color: white; }
+  .voice-btn {
+    width: 42px; height: 42px; background: none; border: none; cursor: pointer;
+    color: var(--text2); display: flex; align-items: center; justify-content: center;
+    border-left: 1px solid var(--border);
+    transition: color var(--transition), background var(--transition);
+  }
+  .voice-btn:hover { color: var(--accent); background: var(--accent-glow); }
 
-        .thumbnail{
-            width: 100%;
-            height: 180px;
-            object-fit: cover;
-            border-radius: 10px;
-        }
+  .nav-right { display: flex; align-items: center; gap: 8px; }
+  .nav-icon-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: none; border: none; cursor: pointer;
+    color: var(--text2); display: flex; align-items: center; justify-content: center;
+    font-size: 16px; transition: background var(--transition), color var(--transition);
+    position: relative;
+  }
+  .nav-icon-btn:hover { background: var(--bg4); color: var(--text); }
+  .badge {
+    position: absolute; top: 6px; right: 6px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--bg);
+  }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #7c3aed);
+    cursor: pointer; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    color: white; letter-spacing: 0.5px;
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+  .avatar:hover { transform: scale(1.07); box-shadow: 0 0 0 3px var(--accent-glow); }
 
-        /* VIDEO INFO */
-        .video-info{
-            display: flex;
-            gap: 10px;
-            margin-top: 10px;
-        }
+  /* ───── SIDEBAR ───── */
+  .sidebar {
+    position: fixed; left: 0; top: var(--nav-h); bottom: 0; z-index: 90;
+    width: var(--sidebar-w); overflow-y: auto;
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    padding: 12px 0;
+    transform: translateX(0);
+    transition: transform var(--transition);
+  }
 
-        .logo-img{
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: 0.2s ease;
-        }
+  .sidebar-section { padding: 4px 0; }
+  .sidebar-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--text3); padding: 12px 20px 6px;
+  }
+  .sidebar-divider {
+    height: 1px; background: var(--border); margin: 8px 12px;
+  }
 
-        .logo-img:hover{
-            transform: scale(1.1);
-        }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 20px; cursor: pointer; border-radius: 0;
+    color: var(--text2); text-decoration: none;
+    font-size: 13.5px; font-weight: 400;
+    transition: background var(--transition), color var(--transition);
+    position: relative; overflow: hidden;
+  }
+  .sidebar-item:hover { background: var(--bg3); color: var(--text); }
+  .sidebar-item.active {
+    background: rgba(255,45,85,0.1); color: var(--accent);
+    font-weight: 600;
+  }
+  .sidebar-item.active::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px; background: var(--accent); border-radius: 0 2px 2px 0;
+  }
+  .sidebar-item i { width: 18px; text-align: center; font-size: 15px; }
+  .sidebar-item .badge-count {
+    margin-left: auto; font-size: 11px; font-weight: 600;
+    background: var(--accent); color: white;
+    padding: 1px 7px; border-radius: 99px;
+  }
 
-        .title{
-            font-size: 16px;
-            font-weight: bold;
-            color: white;
-            margin: 0;
-        }
+  .channel-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; flex-shrink: 0;
+    color: white;
+  }
 
-        .channel{
-            font-size: 14px;
-            color: #aaa;
-            margin: 3px 0;
-        }
+  /* ───── MAIN ───── */
+  main {
+    margin-left: var(--sidebar-w);
+    padding-top: var(--nav-h);
+    min-height: 100vh;
+  }
 
-        .views{
-            font-size: 12px;
-            color: #888;
-            margin: 0;
-        }
-    </style>
+  /* ───── CHIPS ───── */
+  .chips-bar {
+    position: sticky; top: var(--nav-h); z-index: 80;
+    background: rgba(10,10,12,0.9); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex; gap: 8px; overflow-x: auto;
+  }
+  .chips-bar::-webkit-scrollbar { height: 0; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    padding: 7px 16px; border-radius: 99px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    background: var(--bg3); color: var(--text2);
+    border: 1px solid var(--border);
+    transition: all var(--transition);
+  }
+  .chip:hover { background: var(--bg4); color: var(--text); border-color: var(--border2); }
+  .chip.active {
+    background: var(--text); color: var(--bg);
+    border-color: transparent; font-weight: 600;
+  }
+
+  /* ───── FEATURED BANNER ───── */
+  .featured-wrap { padding: 24px 24px 0; }
+  .featured {
+    position: relative; border-radius: var(--radius); overflow: hidden;
+    height: 300px; cursor: pointer;
+    background: linear-gradient(135deg, #1a0a1e 0%, #0d1a2a 40%, #0a1515 100%);
+  }
+  .featured::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to right, rgba(10,5,20,0.9) 35%, transparent 70%);
+    z-index: 1;
+  }
+  .featured-thumb {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 65%;
+    background: linear-gradient(135deg, #1a1a3e, #2d1b69, #0f3460);
+    overflow: hidden;
+  }
+  .featured-thumb::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px,
+      transparent 1px, transparent 20px
+    );
+  }
+  .featured-thumb-img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: block; opacity: 0.7;
+  }
+  .featured-play {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2;
+  }
+  .featured-play-btn {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: rgba(255,255,255,0.12); backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 22px; cursor: pointer;
+    transition: transform var(--transition), background var(--transition);
+  }
+  .featured-play-btn:hover { transform: scale(1.12); background: var(--accent); border-color: var(--accent); }
+  .featured-play-btn i { margin-left: 4px; }
+
+  .featured-info {
+    position: absolute; left: 0; bottom: 0; top: 0; z-index: 2;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 28px 32px;
+  }
+  .featured-tag {
+    display: inline-block; width: fit-content;
+    background: var(--accent); color: white;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 4px; margin-bottom: 10px;
+  }
+  .featured-title {
+    font-size: 26px; font-weight: 700; line-height: 1.2;
+    color: white; margin-bottom: 8px;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+  }
+  .featured-meta { font-size: 13px; color: rgba(255,255,255,0.6); display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
+  .featured-meta span::before { content: '•'; margin-right: 12px; opacity: 0.5; }
+  .featured-meta span:first-child::before { content: ''; margin: 0; }
+  .featured-actions { display: flex; gap: 10px; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; border-radius: 99px;
+    background: var(--accent); color: white;
+    border: none; cursor: pointer; font-family: 'Outfit', sans-serif;
+    font-size: 14px; font-weight: 600; letter-spacing: 0.3px;
+    transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,45,85,0.35); }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; border-radius: 99px;
+    background: rgba(255,255,255,0.08); color: white;
+    border: 1px solid rgba(255,255,255,0.15); cursor: pointer;
+    font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 500;
+    transition: background var(--transition);
+    backdrop-filter: blur(8px);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.15); }
+
+  /* ───── GRID ───── */
+  .section { padding: 28px 24px; }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .section-title {
+    font-size: 17px; font-weight: 700; letter-spacing: -0.3px; color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .see-all {
+    font-size: 13px; color: var(--accent); cursor: pointer; font-weight: 500;
+    text-decoration: none; opacity: 0.85;
+    transition: opacity var(--transition);
+  }
+  .see-all:hover { opacity: 1; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  /* ───── VIDEO CARD ───── */
+  .card {
+    border-radius: var(--radius); overflow: hidden; cursor: pointer;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    animation: fadeUp 0.4s ease both;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border2);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,45,85,0.1);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.10s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+  .card:nth-child(4) { animation-delay: 0.20s; }
+  .card:nth-child(5) { animation-delay: 0.25s; }
+  .card:nth-child(6) { animation-delay: 0.30s; }
+  .card:nth-child(7) { animation-delay: 0.35s; }
+  .card:nth-child(8) { animation-delay: 0.40s; }
+
+  .thumb-wrap {
+    position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden;
+    background: var(--bg3);
+  }
+  .thumb {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.4s ease, filter 0.4s ease;
+    filter: brightness(0.9);
+  }
+  .card:hover .thumb { transform: scale(1.04); filter: brightness(1); }
+  .thumb-gradient {
+    width: 100%; height: 100%;
+    background: var(--grad);
+    transition: transform 0.4s ease;
+  }
+  .card:hover .thumb-gradient { transform: scale(1.04); }
+
+  .duration {
+    position: absolute; bottom: 8px; right: 8px;
+    background: rgba(0,0,0,0.82); color: white;
+    font-size: 12px; font-weight: 600; font-family: 'DM Mono', monospace;
+    padding: 2px 7px; border-radius: 4px; letter-spacing: 0.3px;
+  }
+
+  .progress-bar {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 3px; background: rgba(255,255,255,0.1);
+  }
+  .progress-fill {
+    height: 100%; background: var(--accent);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .hover-play {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.35); opacity: 0;
+    transition: opacity var(--transition); pointer-events: none;
+  }
+  .card:hover .hover-play { opacity: 1; }
+  .hover-play-icon {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: rgba(255,255,255,0.15); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.25);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 18px;
+    transform: scale(0.8); transition: transform 0.25s ease;
+  }
+  .card:hover .hover-play-icon { transform: scale(1); }
+  .hover-play-icon i { margin-left: 3px; }
+
+  .card-body { padding: 14px; }
+
+  .card-info { display: flex; gap: 12px; }
+
+  .ch-avatar {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white;
+    background: var(--av-color, linear-gradient(135deg, #ff2d55, #ff6b35));
+    cursor: pointer; transition: transform var(--transition), box-shadow var(--transition);
+  }
+  .ch-avatar:hover { transform: scale(1.1); box-shadow: 0 0 0 3px rgba(255,255,255,0.1); }
+
+  .card-text { flex: 1; min-width: 0; }
+  .card-title {
+    font-size: 14px; font-weight: 600; color: var(--text);
+    margin: 0 0 4px; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+    transition: color var(--transition);
+  }
+  .card:hover .card-title { color: white; }
+  .card-channel {
+    font-size: 12.5px; color: var(--text2); margin: 0 0 2px;
+    display: flex; align-items: center; gap: 5px;
+    cursor: pointer; transition: color var(--transition);
+  }
+  .card-channel:hover { color: var(--text); }
+  .verified { font-size: 11px; color: var(--text3); }
+  .card-views { font-size: 12px; color: var(--text3); margin: 0; }
+
+  .card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 2px;
+  }
+  .card-actions { display: flex; gap: 4px; }
+  .action-btn {
+    height: 28px; padding: 0 10px; border-radius: 99px;
+    background: none; border: 1px solid var(--border); cursor: pointer;
+    color: var(--text3); font-size: 12px; font-family: 'Outfit', sans-serif;
+    display: flex; align-items: center; gap: 5px;
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+  }
+  .action-btn:hover { background: var(--bg4); color: var(--text); border-color: var(--border2); }
+  .action-btn.liked { color: var(--accent); border-color: rgba(255,45,85,0.3); background: rgba(255,45,85,0.06); }
+  .more-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: none; border: none; cursor: pointer;
+    color: var(--text3); display: flex; align-items: center; justify-content: center;
+    font-size: 14px; transition: background var(--transition), color var(--transition);
+  }
+  .more-btn:hover { background: var(--bg4); color: var(--text); }
+
+  /* ───── SHORTS ROW ───── */
+  .shorts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+  }
+  .short-card {
+    border-radius: var(--radius); overflow: hidden; cursor: pointer;
+    position: relative; aspect-ratio: 9/16;
+    background: var(--bg3); border: 1px solid var(--border);
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+  .short-card:hover { transform: scale(1.03); box-shadow: 0 8px 30px rgba(0,0,0,0.6); }
+  .short-thumb {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .short-grad {
+    width: 100%; height: 100%;
+    background: var(--grad);
+  }
+  .short-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.8) 35%, transparent 70%);
+  }
+  .short-info {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 12px;
+  }
+  .short-title { font-size: 13px; font-weight: 600; color: white; line-height: 1.3; margin-bottom: 4px; }
+  .short-views { font-size: 11px; color: rgba(255,255,255,0.6); }
+  .short-badge {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--accent); color: white;
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+  }
+
+  /* ───── FOOTER ───── */
+  footer {
+    margin-left: var(--sidebar-w);
+    border-top: 1px solid var(--border);
+    padding: 32px 24px;
+    color: var(--text3); font-size: 12px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: gap;
+  }
+  .footer-left { display: flex; gap: 12px; }
+  .footer-right {
+    display: flex; gap: 12px; align-items: center;
+    font-weight: 600;
+  }
+  .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+  .footer-links a { color: var(--text3); text-decoration: none; transition: color var(--transition); }
+  .footer-links a:hover { color: var(--text2); }
+
+  /* ─── GRADIENT THUMBNAILS (no img needed) ─── */
+  .g1 { --grad: linear-gradient(135deg, #1a0533, #4a1060, #0d1a3a); }
+  .g2 { --grad: linear-gradient(135deg, #071a24, #0f4c75, #1b6ca8); }
+  .g3 { --grad: linear-gradient(135deg, #1a0a00, #4a1c00, #8b3a00); }
+  .g4 { --grad: linear-gradient(135deg, #001a10, #004d2a, #007a42); }
+  .g5 { --grad: linear-gradient(135deg, #1a0012, #55001a, #8b0029); }
+  .g6 { --grad: linear-gradient(135deg, #06051a, #1a1860, #2d2ab5); }
+  .g7 { --grad: linear-gradient(135deg, #1a0a00, #5c3000, #9b5600); }
+  .g8 { --grad: linear-gradient(135deg, #00141a, #00404d, #006b73); }
+  .g9 { --grad: linear-gradient(135deg, #12001a, #3d0060, #6a00a8); }
+  .g10 { --grad: linear-gradient(135deg, #1a0800, #602000, #a83500); }
+
+  .av1 { --av-color: linear-gradient(135deg, #ff2d55, #ff6b35); }
+  .av2 { --av-color: linear-gradient(135deg, #5856d6, #007aff); }
+  .av3 { --av-color: linear-gradient(135deg, #34c759, #007aff); }
+  .av4 { --av-color: linear-gradient(135deg, #ff9500, #ff2d55); }
+  .av5 { --av-color: linear-gradient(135deg, #af52de, #5856d6); }
+
+  /* Animated noise overlay on featured */
+  .noise {
+    position: absolute; inset: 0; z-index: 0; opacity: 0.03; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    background-size: 100px;
+  }
+
+  /* Live badge */
+  .live-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--accent); color: white;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+    padding: 2px 8px 2px 6px; border-radius: 4px;
+    animation: pulse 2s ease infinite;
+  }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: white; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.75; } }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    :root { --sidebar-w: 0px; }
+    .sidebar { transform: translateX(-240px); }
+    main { margin-left: 0; }
+    footer { margin-left: 0; }
+    .nav-left { width: auto; }
+  }
+</style>
 </head>
-
 <body>
 
-    <!-- SEARCH -->
-    <div class="search-container">
-        <i class="fas fa-search"></i>
-        <input type="text" class="search-bar" placeholder="Search..." autofocus>
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div class="nav-left">
+    <button class="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="logo" href="#">
+      <div class="logo-icon"></div>
+      <span class="logo-text">StreamHub</span>
+    </a>
+  </div>
+
+  <div class="nav-center">
+    <div class="search-wrap">
+      <input class="search-input" type="text" placeholder="Search videos, channels, playlists…">
+      <button class="voice-btn" aria-label="Voice search">
+        <i class="fas fa-microphone"></i>
+      </button>
+      <button class="search-btn">
+        <i class="fas fa-search"></i> Search
+      </button>
     </div>
+  </div>
 
-    <!-- VIDEO CARD -->
-    <div class="video-card">
-        <img class="thumbnail" src="mqdefault_6s.webp">
+  <div class="nav-right">
+    <button class="nav-icon-btn" aria-label="Upload">
+      <i class="fas fa-video"></i>
+    </button>
+    <button class="nav-icon-btn" aria-label="Notifications">
+      <i class="fas fa-bell"></i>
+      <span class="badge"></span>
+    </button>
+    <div class="avatar">YS</div>
+  </div>
+</nav>
 
-        <div class="video-info">
-            <img src="images.jpg" class="logo-img">
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <a class="sidebar-item active" href="#"><i class="fas fa-home"></i> Home</a>
+    <a class="sidebar-item" href="#"><i class="fas fa-fire"></i> Trending <span class="badge-count">12</span></a>
+    <a class="sidebar-item" href="#"><i class="fas fa-bolt"></i> Shorts</a>
+    <a class="sidebar-item" href="#"><i class="fas fa-play-circle"></i> Subscriptions</a>
+  </div>
 
-            <div>
-                <p class="title">This is a YouTube video thumbnail</p>
-                <p class="channel">Yashvardhan Singh</p>
-                <p class="views">30K views • 1 day ago</p>
-            </div>
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Library</div>
+    <a class="sidebar-item" href="#"><i class="fas fa-history"></i> Watch History</a>
+    <a class="sidebar-item" href="#"><i class="fas fa-clock"></i> Watch Later</a>
+    <a class="sidebar-item" href="#"><i class="fas fa-heart"></i> Liked Videos</a>
+    <a class="sidebar-item" href="#"><i class="fas fa-list"></i> Playlists</a>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Subscriptions</div>
+    <a class="sidebar-item" href="#">
+      <div class="channel-avatar" style="background: linear-gradient(135deg,#ff2d55,#ff6b35)">Y</div>
+      Yashvardhan
+    </a>
+    <a class="sidebar-item" href="#">
+      <div class="channel-avatar" style="background: linear-gradient(135deg,#5856d6,#007aff)">T</div>
+      TechPulse
+    </a>
+    <a class="sidebar-item" href="#">
+      <div class="channel-avatar" style="background: linear-gradient(135deg,#34c759,#30d158)">C</div>
+      CodeCraft
+    </a>
+    <a class="sidebar-item" href="#">
+      <div class="channel-avatar" style="background: linear-gradient(135deg,#af52de,#5856d6)">D</div>
+      DesignMind
+    </a>
+    <a class="sidebar-item" href="#">
+      <div class="channel-avatar" style="background: linear-gradient(135deg,#ff9500,#ff6b00)">G</div>
+      GameVault
+    </a>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Explore</div>
+    <a class="sidebar-item" href="#"><i class="fas fa-music"></i> Music</a>
+    <a class="sidebar-item" href="#"><i class="fas fa-gamepad"></i> Gaming</a>
+    <a class="sidebar-item" href="#"><i class="fas fa-newspaper"></i> News</a>
+    <a class="sidebar-item" href="#"><i class="fas fa-trophy"></i> Sports</a>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main>
+
+  <!-- Chips -->
+  <div class="chips-bar">
+    <div class="chip active">All</div>
+    <div class="chip"><i class="fas fa-fire" style="font-size:11px;color:#ff6b35"></i> Trending</div>
+    <div class="chip">Technology</div>
+    <div class="chip">Design & UI</div>
+    <div class="chip">JavaScript</div>
+    <div class="chip">Gaming</div>
+    <div class="chip">Music</div>
+    <div class="chip">Science</div>
+    <div class="chip">Finance</div>
+    <div class="chip">Travel</div>
+    <div class="chip">Fitness</div>
+    <div class="chip">Cooking</div>
+  </div>
+
+  <!-- Featured Banner -->
+  <div class="featured-wrap">
+    <div class="featured">
+      <div class="noise"></div>
+      <div class="featured-thumb g6">
+        <div class="featured-play">
+          <div class="featured-play-btn"><i class="fas fa-play"></i></div>
         </div>
-    </div>
-
-    <!-- DUPLICATE CARDS -->
-    <div class="video-card">
-        <img class="thumbnail" src="mqdefault_6s.webp">
-        <div class="video-info">
-            <img src="images.jpg" class="logo-img">
-            <div>
-                <p class="title">This is a YouTube video thumbnail</p>
-                <p class="channel">Yashvardhan Singh</p>
-                <p class="views">30K views • 1 day ago</p>
-            </div>
+      </div>
+      <div class="featured-info">
+        <span class="featured-tag">🔴 Live now</span>
+        <h2 class="featured-title">Building a Full-Stack App<br>with Next.js 15 & AI</h2>
+        <div class="featured-meta">
+          <span>Yashvardhan Singh</span>
+          <span>128K watching</span>
+          <span>4h 12m</span>
         </div>
-    </div>
-
-    <div class="video-card">
-        <img class="thumbnail" src="mqdefault_6s.webp">
-        <div class="video-info">
-            <img src="images.jpg" class="logo-img">
-            <div>
-                <p class="title">This is a YouTube video thumbnail</p>
-                <p class="channel">Yashvardhan Singh</p>
-                <p class="views">30K views • 1 day ago</p>
-            </div>
+        <div class="featured-actions">
+          <button class="btn-primary"><i class="fas fa-play"></i> Watch Now</button>
+          <button class="btn-ghost"><i class="fas fa-plus"></i> Save</button>
         </div>
+      </div>
     </div>
+  </div>
 
-    <!-- VIDEO CARD -->
-    <div class="video-card">
-        <img class="thumbnail" src="mqdefault_6s.webp">
-
-        <div class="video-info">
-            <img src="images.jpg" class="logo-img">
-
-            <div>
-                <p class="title">This is a YouTube video thumbnail</p>
-                <p class="channel">Yashvardhan Singh</p>
-                <p class="views">30K views • 1 day ago</p>
-            </div>
+  <!-- Shorts -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="dot"></div>
+        Shorts
+      </div>
+      <a class="see-all" href="#">See all →</a>
+    </div>
+    <div class="shorts-grid">
+      <div class="short-card">
+        <div class="short-grad g5"></div>
+        <div class="short-overlay"></div>
+        <span class="short-badge">SHORT</span>
+        <div class="short-info">
+          <div class="short-title">CSS Grid in 60 Seconds</div>
+          <div class="short-views">2.4M views</div>
         </div>
-    </div>
-
-    <!-- VIDEO CARD -->
-    <div class="video-card">
-        <img class="thumbnail" src="mqdefault_6s.webp">
-
-        <div class="video-info">
-            <img src="images.jpg" class="logo-img">
-
-            <div>
-                <p class="title">This is a YouTube video thumbnail</p>
-                <p class="channel">Yashvardhan Singh</p>
-                <p class="views">30K views • 1 day ago</p>
-            </div>
+      </div>
+      <div class="short-card">
+        <div class="short-grad g2"></div>
+        <div class="short-overlay"></div>
+        <span class="short-badge">SHORT</span>
+        <div class="short-info">
+          <div class="short-title">JavaScript Tip You Didn't Know</div>
+          <div class="short-views">1.8M views</div>
         </div>
-    </div>
-
-    <!-- VIDEO CARD -->
-    <div class="video-card">
-        <img class="thumbnail" src="mqdefault_6s.webp">
-
-        <div class="video-info">
-            <img src="images.jpg" class="logo-img">
-
-            <div>
-                <p class="title">This is a YouTube video thumbnail</p>
-                <p class="channel">Yashvardhan Singh</p>
-                <p class="views">30K views • 1 day ago</p>
-            </div>
+      </div>
+      <div class="short-card">
+        <div class="short-grad g7"></div>
+        <div class="short-overlay"></div>
+        <span class="short-badge">SHORT</span>
+        <div class="short-info">
+          <div class="short-title">Viral UI Animation Trick</div>
+          <div class="short-views">980K views</div>
         </div>
-    </div>
-
-    <!-- VIDEO CARD -->
-    <div class="video-card">
-        <img class="thumbnail" src="mqdefault_6s.webp">
-
-        <div class="video-info">
-            <img src="images.jpg" class="logo-img">
-
-            <div>
-                <p class="title">This is a YouTube video thumbnail</p>
-                <p class="channel">Yashvardhan Singh</p>
-                <p class="views">30K views • 1 day ago</p>
-            </div>
+      </div>
+      <div class="short-card">
+        <div class="short-grad g4"></div>
+        <div class="short-overlay"></div>
+        <span class="short-badge">SHORT</span>
+        <div class="short-info">
+          <div class="short-title">Terminal Hacks That Save Hours</div>
+          <div class="short-views">3.1M views</div>
         </div>
-    </div>
-
-    <!-- VIDEO CARD -->
-    <div class="video-card">
-        <img class="thumbnail" src="mqdefault_6s.webp">
-
-        <div class="video-info">
-            <img src="images.jpg" class="logo-img">
-
-            <div>
-                <p class="title">This is a YouTube video thumbnail</p>
-                <p class="channel">Yashvardhan Singh</p>
-                <p class="views">30K views • 1 day ago</p>
-            </div>
+      </div>
+      <div class="short-card">
+        <div class="short-grad g9"></div>
+        <div class="short-overlay"></div>
+        <span class="short-badge">SHORT</span>
+        <div class="short-info">
+          <div class="short-title">React Hook You're Missing</div>
+          <div class="short-views">1.2M views</div>
         </div>
+      </div>
     </div>
+  </div>
 
-    <!-- VIDEO CARD -->
-    <div class="video-card">
-        <img class="thumbnail" src="mqdefault_6s.webp">
+  <!-- Recommended -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="dot"></div>
+        Recommended
+      </div>
+      <a class="see-all" href="#">See all →</a>
+    </div>
+    <div class="grid">
 
-        <div class="video-info">
-            <img src="images.jpg" class="logo-img">
-
-            <div>
-                <p class="title">This is a YouTube video thumbnail</p>
-                <p class="channel">Yashvardhan Singh</p>
-                <p class="views">30K views • 1 day ago</p>
-            </div>
+      <!-- Card 1 -->
+      <div class="card">
+        <div class="thumb-wrap">
+          <div class="thumb-gradient g1"></div>
+          <div class="duration">18:34</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:42%"></div></div>
+          <div class="hover-play"><div class="hover-play-icon"><i class="fas fa-play"></i></div></div>
         </div>
-    </div>
-
-    <div class="video-card">
-        <img class="thumbnail" src="mqdefault_6s.webp">
-        <div class="video-info">
-            <img src="images.jpg" class="logo-img">
-            <div>
-                <p class="title">This is a YouTube video thumbnail</p>
-                <p class="channel">Yashvardhan Singh</p>
-                <p class="views">30K views • 1 day ago</p>
+        <div class="card-body">
+          <div class="card-info">
+            <div class="ch-avatar av1">Y</div>
+            <div class="card-text">
+              <p class="card-title">The Complete CSS Flexbox Guide for 2025</p>
+              <p class="card-channel">Yashvardhan Singh <i class="fas fa-circle-check verified"></i></p>
+              <p class="card-views">128K views · 2 days ago</p>
             </div>
+          </div>
         </div>
-    </div>
+        <div class="card-footer">
+          <div class="card-actions">
+            <button class="action-btn liked"><i class="fas fa-heart"></i> 4.2K</button>
+            <button class="action-btn"><i class="fas fa-share"></i> Share</button>
+          </div>
+          <button class="more-btn"><i class="fas fa-ellipsis-h"></i></button>
+        </div>
+      </div>
 
+      <!-- Card 2 -->
+      <div class="card">
+        <div class="thumb-wrap">
+          <div class="thumb-gradient g2"></div>
+          <div class="duration">32:08</div>
+          <div class="hover-play"><div class="hover-play-icon"><i class="fas fa-play"></i></div></div>
+        </div>
+        <div class="card-body">
+          <div class="card-info">
+            <div class="ch-avatar av2">T</div>
+            <div class="card-text">
+              <p class="card-title">Next.js 15 New Features You Need to Know Right Now</p>
+              <p class="card-channel">TechPulse <i class="fas fa-circle-check verified"></i></p>
+              <p class="card-views">320K views · 1 week ago</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="card-actions">
+            <button class="action-btn"><i class="fas fa-heart"></i> 11K</button>
+            <button class="action-btn"><i class="fas fa-share"></i> Share</button>
+          </div>
+          <button class="more-btn"><i class="fas fa-ellipsis-h"></i></button>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card">
+        <div class="thumb-wrap">
+          <div class="thumb-gradient g3"></div>
+          <span class="duration">
+            <span class="live-badge"><span class="live-dot"></span> LIVE</span>
+          </span>
+          <div class="hover-play"><div class="hover-play-icon"><i class="fas fa-play"></i></div></div>
+        </div>
+        <div class="card-body">
+          <div class="card-info">
+            <div class="ch-avatar av3">C</div>
+            <div class="card-text">
+              <p class="card-title">Live Coding: Building a REST API from Scratch</p>
+              <p class="card-channel">CodeCraft <i class="fas fa-circle-check verified"></i></p>
+              <p class="card-views">4.8K watching</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="card-actions">
+            <button class="action-btn"><i class="fas fa-heart"></i> Live</button>
+            <button class="action-btn"><i class="fas fa-share"></i> Share</button>
+          </div>
+          <button class="more-btn"><i class="fas fa-ellipsis-h"></i></button>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="card">
+        <div class="thumb-wrap">
+          <div class="thumb-gradient g4"></div>
+          <div class="duration">45:22</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+          <div class="hover-play"><div class="hover-play-icon"><i class="fas fa-play"></i></div></div>
+        </div>
+        <div class="card-body">
+          <div class="card-info">
+            <div class="ch-avatar av4">D</div>
+            <div class="card-text">
+              <p class="card-title">Figma to React: Full UI Component Workflow 2025</p>
+              <p class="card-channel">DesignMind <i class="fas fa-circle-check verified"></i></p>
+              <p class="card-views">87K views · 3 days ago</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="card-actions">
+            <button class="action-btn liked"><i class="fas fa-heart"></i> 6.1K</button>
+            <button class="action-btn"><i class="fas fa-share"></i> Share</button>
+          </div>
+          <button class="more-btn"><i class="fas fa-ellipsis-h"></i></button>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="card">
+        <div class="thumb-wrap">
+          <div class="thumb-gradient g5"></div>
+          <div class="duration">22:57</div>
+          <div class="hover-play"><div class="hover-play-icon"><i class="fas fa-play"></i></div></div>
+        </div>
+        <div class="card-body">
+          <div class="card-info">
+            <div class="ch-avatar av5">G</div>
+            <div class="card-text">
+              <p class="card-title">Top 10 VS Code Extensions That Changed My Life</p>
+              <p class="card-channel">GameVault</p>
+              <p class="card-views">212K views · 5 days ago</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="card-actions">
+            <button class="action-btn"><i class="fas fa-heart"></i> 9.8K</button>
+            <button class="action-btn"><i class="fas fa-share"></i> Share</button>
+          </div>
+          <button class="more-btn"><i class="fas fa-ellipsis-h"></i></button>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="card">
+        <div class="thumb-wrap">
+          <div class="thumb-gradient g6"></div>
+          <div class="duration">1:04:33</div>
+          <div class="hover-play"><div class="hover-play-icon"><i class="fas fa-play"></i></div></div>
+        </div>
+        <div class="card-body">
+          <div class="card-info">
+            <div class="ch-avatar av1">Y</div>
+            <div class="card-text">
+              <p class="card-title">Master TypeScript in One Video — Complete 2025 Course</p>
+              <p class="card-channel">Yashvardhan Singh <i class="fas fa-circle-check verified"></i></p>
+              <p class="card-views">540K views · 2 weeks ago</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="card-actions">
+            <button class="action-btn liked"><i class="fas fa-heart"></i> 22K</button>
+            <button class="action-btn"><i class="fas fa-share"></i> Share</button>
+          </div>
+          <button class="more-btn"><i class="fas fa-ellipsis-h"></i></button>
+        </div>
+      </div>
+
+      <!-- Card 7 -->
+      <div class="card">
+        <div class="thumb-wrap">
+          <div class="thumb-gradient g7"></div>
+          <div class="duration">14:08</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div>
+          <div class="hover-play"><div class="hover-play-icon"><i class="fas fa-play"></i></div></div>
+        </div>
+        <div class="card-body">
+          <div class="card-info">
+            <div class="ch-avatar av2">T</div>
+            <div class="card-text">
+              <p class="card-title">AI Changes Everything — Developer Skills for 2025</p>
+              <p class="card-channel">TechPulse <i class="fas fa-circle-check verified"></i></p>
+              <p class="card-views">1.3M views · 1 month ago</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="card-actions">
+            <button class="action-btn"><i class="fas fa-heart"></i> 47K</button>
+            <button class="action-btn"><i class="fas fa-share"></i> Share</button>
+          </div>
+          <button class="more-btn"><i class="fas fa-ellipsis-h"></i></button>
+        </div>
+      </div>
+
+      <!-- Card 8 -->
+      <div class="card">
+        <div class="thumb-wrap">
+          <div class="thumb-gradient g8"></div>
+          <div class="duration">27:45</div>
+          <div class="hover-play"><div class="hover-play-icon"><i class="fas fa-play"></i></div></div>
+        </div>
+        <div class="card-body">
+          <div class="card-info">
+            <div class="ch-avatar av3">C</div>
+            <div class="card-text">
+              <p class="card-title">Docker & Kubernetes for Developers — Crash Course</p>
+              <p class="card-channel">CodeCraft <i class="fas fa-circle-check verified"></i></p>
+              <p class="card-views">68K views · 4 days ago</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="card-actions">
+            <button class="action-btn"><i class="fas fa-heart"></i> 3.2K</button>
+            <button class="action-btn"><i class="fas fa-share"></i> Share</button>
+          </div>
+          <button class="more-btn"><i class="fas fa-ellipsis-h"></i></button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <span>© 2025 StreamHub. All rights reserved.</span>
+  <div class="footer-links">
+    <a href="#">About</a>
+    <a href="#">Press</a>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+    <a href="#">Creators</a>
+    <a href="#">Advertise</a>
+  </div>
+</footer>
+
+<script>
+  // Chip filtering
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+
+  // Like toggle
+  document.querySelectorAll('.action-btn').forEach(btn => {
+    if (btn.querySelector('.fa-heart')) {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('liked');
+      });
+    }
+  });
+
+  // Search focus effect
+  const searchInput = document.querySelector('.search-input');
+  searchInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      searchInput.blur();
+    }
+  });
+</script>
 </body>
 </html>
